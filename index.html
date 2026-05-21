@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASP Demo - Arrow Dental v0.1</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-deeper: #0b1120;
+      --bg-soft: #162033;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --accent: #6366f1;
+      --accent-strong: #4f46e5;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --user-bg: #312e81;
+      --agent-bg: #1e293b;
+      --tool-bg: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top right, rgba(99, 102, 241, 0.12), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.1), transparent 35%),
+        var(--bg-page);
+      color: var(--text-main);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      background: rgba(30, 41, 59, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #334155;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .main {
+      display: flex;
+      min-height: calc(100vh - 74px);
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      width: 55%;
+      min-width: 0;
+      border-right: 1px solid #334155;
+      background: rgba(11, 17, 32, 0.45);
+    }
+
+    .right-col {
+      width: 45%;
+      min-width: 320px;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 84%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.18);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #3730a3, #312e81);
+    }
+
+    .msg.agent {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(71, 85, 105, 0.6);
+    }
+
+    .msg.system {
+      align-self: center;
+      max-width: 92%;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #bbf7d0;
+    }
+
+    .msg.error {
+      align-self: flex-start;
+      background: rgba(127, 29, 29, 0.6);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+
+    .tool-block {
+      align-self: flex-start;
+      max-width: 90%;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(2, 6, 23, 0.16);
+    }
+
+    .tool-block summary {
+      cursor: pointer;
+      padding: 8px 12px;
+      color: var(--text-soft);
+      font-size: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      list-style: none;
+    }
+
+    .tool-block summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tool-block summary::before {
+      content: "+ ";
+      color: var(--accent);
+    }
+
+    .tool-block pre {
+      margin: 0;
+      padding: 10px 12px;
+      border-top: 1px solid #334155;
+      overflow-x: auto;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      font-family: Consolas, "Courier New", monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chat-input-area {
+      padding: 12px 16px 16px;
+      border-top: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.88);
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-height: 44px;
+      resize: vertical;
+      background: var(--bg-deeper);
+      border: 1px solid #475569;
+      color: var(--text-main);
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn:hover:enabled {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+      box-shadow: none;
+    }
+
+    .btn.secondary {
+      background: #334155;
+      box-shadow: none;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .chip:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .event-log {
+      height: 136px;
+      padding: 10px 16px 14px;
+      border-top: 1px solid #334155;
+      overflow-y: auto;
+      background: rgba(2, 6, 23, 0.6);
+      font-size: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      color: var(--text-muted);
+    }
+
+    .event-log-label {
+      margin-bottom: 8px;
+      color: var(--text-main);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .event-entry {
+      margin: 4px 0;
+      line-height: 1.4;
+    }
+
+    .timestamp {
+      color: #64748b;
+      margin-right: 8px;
+    }
+
+    .graph-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .graph-entity,
+    .graph-notes {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(2, 6, 23, 0.18);
+    }
+
+    .entity-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .entity-name {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .entity-type {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(11, 17, 32, 0.95);
+      padding: 4px 7px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+    }
+
+    .graph-section {
+      margin-bottom: 16px;
+    }
+
+    .graph-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-label {
+      margin-bottom: 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+    }
+
+    .graph-node {
+      margin: 5px 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: Consolas, "Courier New", monospace;
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .graph-node.property {
+      border-left: 3px solid var(--blue);
+      background: #0f1e35;
+    }
+
+    .graph-node.action {
+      border-left: 3px solid var(--red);
+      background: #261214;
+    }
+
+    .graph-node.event {
+      border-left: 3px solid var(--amber);
+      background: #261d0a;
+    }
+
+    .graph-node.highlight-property {
+      background: #1e3a5f;
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3), 0 0 16px rgba(59, 130, 246, 0.4);
+      transform: translateX(4px);
+    }
+
+    .graph-node.highlight-action {
+      background: #451a1a;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.3), 0 0 16px rgba(239, 68, 68, 0.35);
+      transform: translateX(4px);
+    }
+
+    .graph-node.highlight-event {
+      background: #422006;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), 0 0 18px rgba(245, 158, 11, 0.35);
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% {
+        box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18), 0 0 6px rgba(245, 158, 11, 0.2);
+      }
+      50% {
+        box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.28), 0 0 22px rgba(245, 158, 11, 0.48);
+      }
+    }
+
+    .graph-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .graph-controls .btn {
+      font-size: 13px;
+      padding: 9px 12px;
+    }
+
+    .note-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    @media (max-width: 1100px) {
+      .main {
+        flex-direction: column;
+      }
+
+      .left-col,
+      .right-col {
+        width: 100%;
+      }
+
+      .left-col {
+        border-right: 0;
+        border-bottom: 1px solid #334155;
+      }
+
+      .right-col {
+        min-width: 0;
+      }
+
+      .chat-messages {
+        min-height: 52vh;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .header-controls {
+        width: 100%;
+      }
+
+      .chat-input-row {
+        flex-direction: column;
+      }
+
+      .msg,
+      .tool-block {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="title-wrap">
+      <h1>ASP Demo · Arrow Dental v0.1</h1>
+      <p>Agent Surface Protocol reference implementation with a Vercel-friendly serverless LLM proxy.</p>
+    </div>
+    <div class="header-controls"></div>
+  </header>
+
+  <main class="main">
+    <section class="left-col">
+      <div class="chat-messages"></div>
+
+      <div class="chat-input-area">
+        <div class="chat-input-row">
+          <textarea
+            id="chat-input"
+            class="chat-input"
+            rows="2"
+            placeholder="Ask about clinic hours, services, booking, cancellations, or slot alerts..."
+          ></textarea>
+          <button id="btn-send" class="btn">Send</button>
+          <button id="btn-clear" class="btn secondary">Clear</button>
+        </div>
+        <div class="chips"></div>
+      </div>
+
+      <div class="event-log">
+        <div class="event-log-label">Event Log</div>
+      </div>
+    </section>
+
+    <aside class="right-col">
+      <div class="graph-panel">
+        <div class="graph-entity">
+          <div class="entity-header">
+            <span class="entity-name">Arrow Dental</span>
+            <span class="entity-type">schema:DentalClinic</span>
+          </div>
+
+          <div class="graph-section">
+            <div class="section-label">Properties</div>
+            <div class="graph-node property" id="node-is_open">is_open</div>
+            <div class="graph-node property" id="node-wait_minutes">current_wait_minutes</div>
+            <div class="graph-node property" id="node-next_slot">next_available_slot</div>
+            <div class="graph-node property" id="node-slots">available_slots</div>
+          </div>
+
+          <div class="graph-section">
+            <div class="section-label">Actions</div>
+            <div class="graph-node action" id="node-book">book_appointment</div>
+            <div class="graph-node action" id="node-cancel">cancel_appointment</div>
+          </div>
+
+          <div class="graph-section">
+            <div class="section-label">Events</div>
+            <div class="graph-node event" id="node-slot-released">slot_released</div>
+          </div>
+        </div>
+
+        <div class="graph-controls">
+          <button id="btn-trigger-slot" class="btn">Trigger: Slot Released</button>
+          <button id="btn-reset" class="btn secondary">Reset Demo</button>
+        </div>
+
+        <div class="graph-notes">
+          <div class="section-label">Demo Notes</div>
+          <ul class="note-list">
+            <li>The OpenRouter key is read on the server from <code>OPENROUTER_API_KEY</code>, so the browser never sees the secret.</li>
+            <li>Only the server-side LLM call goes over the network. Clinic tools and events are mocked entirely in-browser.</li>
+            <li>Mock slots are generated in future Nairobi business hours so the booking flow remains valid on May 19, 2026 and later.</li>
+          </ul>
+          <div class="status-badge" id="schedule-status">Mock schedule ready</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const ASP_MANIFEST = `---
+asp_version: "0.1"
+site_name: "Arrow Dental"
+site_type: "schema:DentalClinic"
+graph: "/.well-known/agent-graph"
+capabilities:
+  - state
+  - behavioral
+  - temporal
+mode: baseline
+auth_endpoint: "/api/auth/token"
+contact: "agents@arrowdental.co.ke"
+language: "en"
+locale: "Nairobi, Kenya"
+timezone: "Africa/Nairobi"
+---
+
+# Arrow Dental
+
+Arrow Dental is a dental clinic in Nairobi, Kenya offering general and cosmetic dentistry.
+The clinic accepts both walk-ins and booked appointments.
+
+## Quick Reference
+
+| Capability           | Endpoint                  | Auth               |
+|----------------------|---------------------------|--------------------|
+| Is clinic open now?  | GET /api/status           | none               |
+| Current walk-in wait | GET /api/status           | none               |
+| Next available slot  | GET /api/slots/next       | none               |
+| Available slots      | GET /api/slots            | none               |
+| Full service list    | GET /api/services         | none               |
+| Book appointment     | POST /api/appointments    | appointments:write |
+| Cancel appointment   | DELETE /api/appointments/ | appointments:write |
+| Slot released (live) | SSE /api/events/slots     | none               |
+
+## Services
+
+General: checkup, filling, extraction, root canal.
+Cosmetic: teeth whitening, veneers.
+Orthodontics: braces consultation, retainer fitting.
+
+## Notes for Agents
+
+- Booking requires: patient_name, patient_phone (E.164), service_id (use @id from graph), date (ISO 8601)
+- Confirmation returned synchronously with confirmation_id
+- Cancellations must be >= 24 hours before appointment time
+- Business hours: Mon-Fri 08:00-17:00, Sat 09:00-13:00 EAT
+- Walk-ins accepted during open hours subject to wait time
+`;
+
+    const ASP_GRAPH = `{
+  "@context": [
+    "https://schema.org",
+    {
+      "asp": "https://asp.kongokega.org/v1#",
+      "schema": "https://schema.org/"
+    }
+  ],
+  "@id": "https://arrowdental.co.ke",
+  "@type": "schema:DentalClinic",
+  "asp:version": "0.1",
+  "schema:name": "Arrow Dental",
+  "schema:description": "General and cosmetic dental clinic in Nairobi, Kenya.",
+  "schema:telephone": "+254-700-000-000",
+  "schema:currenciesAccepted": "KES",
+  "schema:paymentAccepted": "Cash, M-Pesa, Card",
+  "schema:priceRange": "KES 500-15,000",
+  "schema:openingHoursSpecification": [
+    {
+      "@type": "schema:OpeningHoursSpecification",
+      "schema:dayOfWeek": ["schema:Monday","schema:Tuesday","schema:Wednesday","schema:Thursday","schema:Friday"],
+      "schema:opens": "08:00",
+      "schema:closes": "17:00"
+    },
+    {
+      "@type": "schema:OpeningHoursSpecification",
+      "schema:dayOfWeek": ["schema:Saturday"],
+      "schema:opens": "09:00",
+      "schema:closes": "13:00"
+    }
+  ],
+  "schema:hasOfferCatalog": {
+    "@type": "schema:OfferCatalog",
+    "schema:itemListElement": [
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/checkup",       "schema:name": "Dental Checkup",       "schema:category": "General",      "schema:price": "500",   "schema:priceCurrency": "KES", "asp:durationMinutes": 30 },
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/filling",       "schema:name": "Tooth Filling",        "schema:category": "General",      "schema:price": "2500",  "schema:priceCurrency": "KES", "asp:durationMinutes": 45 },
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/extraction",    "schema:name": "Tooth Extraction",     "schema:category": "General",      "schema:price": "3000",  "schema:priceCurrency": "KES", "asp:durationMinutes": 30 },
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/root-canal",    "schema:name": "Root Canal",           "schema:category": "General",      "schema:price": "12000", "schema:priceCurrency": "KES", "asp:durationMinutes": 90 },
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/whitening",     "schema:name": "Teeth Whitening",      "schema:category": "Cosmetic",     "schema:price": "8000",  "schema:priceCurrency": "KES", "asp:durationMinutes": 60 },
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/veneers",       "schema:name": "Veneers",              "schema:category": "Cosmetic",     "schema:price": "15000", "schema:priceCurrency": "KES", "asp:durationMinutes": 90 },
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/braces-consult","schema:name": "Braces Consultation",  "schema:category": "Orthodontics", "schema:price": "1500",  "schema:priceCurrency": "KES", "asp:durationMinutes": 45 },
+      { "@type": "schema:Offer", "@id": "https://arrowdental.co.ke/services/retainer",      "schema:name": "Retainer Fitting",     "schema:category": "Orthodontics", "schema:price": "5000",  "schema:priceCurrency": "KES", "asp:durationMinutes": 30 }
+    ]
+  },
+  "asp:properties": {
+    "is_open":              { "description": "Whether the clinic is currently open",            "type": "boolean", "endpoint": "GET /api/status", "field": "is_open" },
+    "current_wait_minutes": { "description": "Estimated walk-in wait time in minutes",         "type": "integer", "endpoint": "GET /api/status", "field": "wait_minutes" },
+    "next_available_slot":  { "description": "Earliest available appointment slot (ISO 8601)", "type": "string",  "endpoint": "GET /api/slots/next" },
+    "available_slots":      { "description": "List of slots. Params: from, to, service_id",    "type": "array",   "endpoint": "GET /api/slots{?from,to,service_id}" }
+  },
+  "asp:actions": {
+    "book_appointment": {
+      "description": "Book a dental appointment",
+      "endpoint": "POST /api/appointments",
+      "auth": "appointments:write",
+      "input": {
+        "required": ["patient_name", "patient_phone", "service_id", "date"],
+        "patient_name":  "string - full name of patient",
+        "patient_phone": "string - E.164 format e.g. +254700000000",
+        "service_id":    "string - use @id from schema:hasOfferCatalog",
+        "date":          "string - ISO 8601 datetime",
+        "notes":         "string - optional"
+      },
+      "output": {
+        "confirmation_id": "string",
+        "confirmed_datetime": "ISO 8601 string",
+        "service_name": "string",
+        "estimated_duration_minutes": "integer"
+      },
+      "constraints": [
+        "Appointment must be booked at least 2 hours in advance",
+        "Date must fall within clinic opening hours: Mon-Fri 08:00-17:00, Sat 09:00-13:00 EAT",
+        "service_id must match an @id from schema:hasOfferCatalog"
+      ]
+    },
+    "cancel_appointment": {
+      "description": "Cancel an existing appointment",
+      "endpoint": "DELETE /api/appointments/{confirmation_id}",
+      "auth": "appointments:write",
+      "input": { "confirmation_id": "string - ID returned at booking" },
+      "output": { "cancelled": "boolean", "refund_eligible": "boolean" },
+      "constraints": ["Cancellation must be at least 24 hours before appointment datetime"]
+    }
+  },
+  "asp:events": {
+    "slot_released": {
+      "description": "Fires when a cancellation creates a newly available slot",
+      "endpoint": "SSE /api/events/slots",
+      "data": { "slot_datetime": "ISO 8601", "service_ids": "array of service @id strings" }
+    }
+  }
+}`;
+
+    const SYSTEM_PROMPT = `You are an AI agent operating on behalf of a user interacting with the Arrow Dental website.
+
+You have been given two ASP (Agent Surface Protocol) documents that describe this site's capabilities:
+
+--- ASP MANIFEST ---
+${ASP_MANIFEST}
+
+--- ASP GRAPH ---
+${ASP_GRAPH}
+
+Your rules:
+1. Only call tools that are declared in the ASP graph. Never invent endpoints or parameters.
+2. Before booking, always check constraints: at least 2 hours advance notice, within opening hours.
+3. If a constraint would be violated, explain it to the user and suggest an alternative. Do NOT call book_appointment.
+4. Always read clinic status (get_clinic_status) before attempting to book.
+5. When a user asks about services or pricing, read from schema:hasOfferCatalog in the graph - do not hallucinate prices.
+6. When booking, you must collect patient_name and patient_phone from the user before calling book_appointment.
+7. Respond naturally and concisely. You are a helpful booking assistant.
+8. Dates and times are in Africa/Nairobi timezone (EAT, UTC+3) unless the user specifies otherwise.`;
+
+    const TOOLS = [
+      {
+        type: "function",
+        function: {
+          name: "get_clinic_status",
+          description: "Returns whether the clinic is currently open and the current walk-in wait time in minutes.",
+          parameters: { type: "object", properties: {}, required: [] }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_available_slots",
+          description: "Returns available appointment slots in a date range, optionally filtered by service.",
+          parameters: {
+            type: "object",
+            properties: {
+              from: { type: "string", description: "Start date ISO 8601" },
+              to: { type: "string", description: "End date ISO 8601" },
+              service_id: { type: "string", description: "Optional service @id from graph" }
+            },
+            required: []
+          }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_next_available_slot",
+          description: "Returns the single earliest available appointment slot across all services.",
+          parameters: { type: "object", properties: {}, required: [] }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "book_appointment",
+          description: "Books a dental appointment. Requires patient name, E.164 phone, service @id, and ISO 8601 datetime. Call get_clinic_status and get_available_slots before calling this.",
+          parameters: {
+            type: "object",
+            properties: {
+              patient_name: { type: "string", description: "Full name of the patient" },
+              patient_phone: { type: "string", description: "Phone in E.164 format e.g. +254700000000" },
+              service_id: { type: "string", description: "Service @id from schema:hasOfferCatalog" },
+              date: { type: "string", description: "ISO 8601 datetime for the appointment" },
+              notes: { type: "string", description: "Optional patient notes" }
+            },
+            required: ["patient_name", "patient_phone", "service_id", "date"]
+          }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "cancel_appointment",
+          description: "Cancels an existing appointment by confirmation ID. Cancellation must be >= 24 hours before the appointment.",
+          parameters: {
+            type: "object",
+            properties: {
+              confirmation_id: { type: "string", description: "The confirmation_id returned when the appointment was booked" }
+            },
+            required: ["confirmation_id"]
+          }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "subscribe_slot_released",
+          description: "Subscribes to slot-released events. The agent will be notified when a new slot opens due to a cancellation.",
+          parameters: {
+            type: "object",
+            properties: {
+              service_id: { type: "string", description: "Optional: only notify for this service @id" }
+            },
+            required: []
+          }
+        }
+      }
+    ];
+
+    const CLINIC_GRAPH = JSON.parse(ASP_GRAPH);
+    const SERVICES = CLINIC_GRAPH["schema:hasOfferCatalog"]["schema:itemListElement"];
+    const SERVICE_MAP = SERVICES.reduce((acc, service) => {
+      acc[service["@id"]] = {
+        id: service["@id"],
+        name: service["schema:name"],
+        category: service["schema:category"],
+        price: service["schema:price"],
+        currency: service["schema:priceCurrency"],
+        duration: service["asp:durationMinutes"]
+      };
+      return acc;
+    }, {});
+    const SERVICE_IDS = Object.keys(SERVICE_MAP);
+
+    const TOOL_NODE_MAP = {
+      get_clinic_status: { nodes: ["node-is_open", "node-wait_minutes"], type: "property" },
+      get_available_slots: { nodes: ["node-slots"], type: "property" },
+      get_next_available_slot: { nodes: ["node-next_slot"], type: "property" },
+      book_appointment: { nodes: ["node-book"], type: "action" },
+      cancel_appointment: { nodes: ["node-cancel"], type: "action" },
+      subscribe_slot_released: { nodes: ["node-slot-released"], type: "event" }
+    };
+
+    const STARTER_PROMPTS = [
+      "Is the clinic open right now?",
+      "What services do you offer and how much do they cost?",
+      "Book me a teeth whitening next Monday afternoon",
+      "When is the earliest available root canal?",
+      "Alert me if a morning slot opens up",
+      "Cancel appointment CONF-1001"
+    ];
+
+    const slotListeners = [];
+    let activeSubscription = null;
+    let conversationHistory = [];
+    let isBusy = false;
+    let pendingMessages = [];
+
+    const MOCK_STATE = {
+      is_open: true,
+      wait_minutes: 15,
+      slots: [],
+      appointments: {},
+      nextConfirmationId: 1001
+    };
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function getNairobiNowParts() {
+      const dtf = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Nairobi",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+      const parts = dtf.formatToParts(new Date()).reduce((acc, part) => {
+        if (part.type !== "literal") acc[part.type] = part.value;
+        return acc;
+      }, {});
+      return {
+        year: Number(parts.year),
+        month: Number(parts.month),
+        day: Number(parts.day),
+        hour: Number(parts.hour),
+        minute: Number(parts.minute),
+        second: Number(parts.second)
+      };
+    }
+
+    function isBusinessDay(day) {
+      return day >= 1 && day <= 6;
+    }
+
+    function buildIsoFromUtcDate(date, hour, minute) {
+      return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}T${pad(hour)}:${pad(minute)}:00+03:00`;
+    }
+
+    function generateFutureSlots() {
+      const now = getNairobiNowParts();
+      const start = new Date(Date.UTC(now.year, now.month - 1, now.day));
+      const templates = [
+        [9, 0],
+        [10, 30],
+        [14, 0],
+        [8, 30],
+        [11, 0],
+        [15, 30]
+      ];
+      const slots = [];
+      const minMillis = Date.now() + 2 * 60 * 60 * 1000;
+      let cursor = new Date(start);
+      let templateIndex = 0;
+
+      while (slots.length < 5) {
+        const day = cursor.getUTCDay();
+        if (isBusinessDay(day)) {
+          const [hour, minute] = templates[templateIndex % templates.length];
+          templateIndex += 1;
+          const isSaturday = day === 6;
+          const withinHours = isSaturday
+            ? hour >= 9 && (hour < 13 || (hour === 13 && minute === 0))
+            : hour >= 8 && (hour < 17 || (hour === 17 && minute === 0));
+
+          if (withinHours) {
+            const iso = buildIsoFromUtcDate(cursor, hour, minute);
+            if (new Date(iso).getTime() > minMillis) {
+              slots.push(iso);
+            }
+          }
+        }
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+
+      return slots.sort();
+    }
+
+    function resetMockState() {
+      MOCK_STATE.slots = generateFutureSlots();
+      MOCK_STATE.appointments = {};
+      MOCK_STATE.nextConfirmationId = 1001;
+      MOCK_STATE.is_open = true;
+      MOCK_STATE.wait_minutes = 15;
+    }
+
+    function resetConversation() {
+      conversationHistory = [{ role: "system", content: SYSTEM_PROMPT }];
+    }
+
+    function isValidE164(phone) {
+      return /^\+[1-9]\d{8,14}$/.test(phone);
+    }
+
+    function isWithinOpeningHours(date) {
+      const eatOffset = 3 * 60;
+      const totalMinutes = (date.getUTCHours() * 60 + date.getUTCMinutes() + eatOffset) % (24 * 60);
+      const day = new Date(date.getTime() + eatOffset * 60 * 1000).getUTCDay();
+      if (day >= 1 && day <= 5) {
+        return totalMinutes >= 8 * 60 && totalMinutes <= 17 * 60;
+      }
+      if (day === 6) {
+        return totalMinutes >= 9 * 60 && totalMinutes <= 13 * 60;
+      }
+      return false;
+    }
+
+    function formatSlotHuman(iso) {
+      try {
+        return new Intl.DateTimeFormat("en-KE", {
+          timeZone: "Africa/Nairobi",
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).format(new Date(iso));
+      } catch (_error) {
+        return iso;
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function appendChatMessage(role, text) {
+      const el = document.createElement("div");
+      el.className = `msg ${role}`;
+      el.textContent = text;
+      document.querySelector(".chat-messages").appendChild(el);
+      el.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    function appendToolCall(name, args) {
+      const details = document.createElement("details");
+      details.className = "tool-block";
+      details.innerHTML = `<summary>Agent used: <strong>${name}</strong></summary><pre>INPUT:\n${escapeHtml(JSON.stringify(args, null, 2))}</pre>`;
+      document.querySelector(".chat-messages").appendChild(details);
+      details.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    function appendToolResult(_name, result) {
+      const blocks = document.querySelectorAll(".tool-block");
+      const last = blocks[blocks.length - 1];
+      if (!last) return;
+      const pre = document.createElement("pre");
+      pre.textContent = `OUTPUT:\n${JSON.stringify(result, null, 2)}`;
+      last.appendChild(pre);
+      last.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    function appendEventLog(text) {
+      const entry = document.createElement("div");
+      entry.className = "event-entry";
+      const time = new Date().toLocaleTimeString("en-KE", {
+        hour12: false,
+        timeZone: "Africa/Nairobi"
+      });
+      entry.innerHTML = `<span class="timestamp">${time}</span>${escapeHtml(text)}`;
+      document.querySelector(".event-log").appendChild(entry);
+      entry.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    function setInputEnabled(enabled) {
+      document.getElementById("chat-input").disabled = !enabled;
+      document.getElementById("btn-send").disabled = !enabled;
+      document.getElementById("btn-clear").disabled = !enabled && document.querySelector(".chat-messages").children.length === 0;
+    }
+
+    function highlightToolNode(toolName) {
+      const mapping = TOOL_NODE_MAP[toolName];
+      if (!mapping) return;
+      mapping.nodes.forEach((nodeId) => highlightNode(nodeId, mapping.type));
+    }
+
+    function highlightNode(nodeId, type) {
+      const el = document.getElementById(nodeId);
+      if (!el) return;
+
+      if (type === "event") {
+        el.classList.add("highlight-event");
+        return;
+      }
+
+      const cls = type === "action" ? "highlight-action" : "highlight-property";
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 800);
+    }
+
+    function clearNodeHighlights() {
+      document.querySelectorAll(".graph-node").forEach((node) => {
+        node.classList.remove("highlight-property", "highlight-action", "highlight-event");
+      });
+    }
+
+    function updateScheduleStatus() {
+      const badge = document.getElementById("schedule-status");
+      const next = MOCK_STATE.slots[0];
+      badge.textContent = next ? `Next mock slot: ${formatSlotHuman(next)}` : "No mock slots available";
+    }
+
+    function getStatus() {
+      return { is_open: MOCK_STATE.is_open, wait_minutes: MOCK_STATE.wait_minutes };
+    }
+
+    function getSlots({ from, to, service_id } = {}) {
+      if (service_id && !SERVICE_MAP[service_id]) {
+        return { error: "Unknown service_id" };
+      }
+
+      const fromTime = from ? new Date(from).getTime() : null;
+      const toTime = to ? new Date(to).getTime() : null;
+
+      return MOCK_STATE.slots.filter((slot) => {
+        const time = new Date(slot).getTime();
+        if (Number.isFinite(fromTime) && time < fromTime) return false;
+        if (Number.isFinite(toTime) && time > toTime) return false;
+        return true;
+      });
+    }
+
+    function getNextSlot() {
+      return { next_slot: MOCK_STATE.slots[0] || null };
+    }
+
+    function bookAppointment({ patient_name, patient_phone, service_id, date, notes }) {
+      const apptTime = new Date(date);
+      if (!patient_name || !patient_phone || !service_id || !date) {
+        return { error: "Missing required booking fields" };
+      }
+      if (!SERVICE_MAP[service_id]) {
+        return { error: "service_id must match a service from the ASP graph" };
+      }
+      if (!isValidE164(patient_phone)) {
+        return { error: "patient_phone must be in E.164 format, e.g. +254700000000" };
+      }
+      if (!Number.isFinite(apptTime.getTime())) {
+        return { error: "date must be a valid ISO 8601 datetime" };
+      }
+      if (apptTime.getTime() < Date.now() + 2 * 60 * 60 * 1000) {
+        return { error: "Appointment must be at least 2 hours from now" };
+      }
+      if (!isWithinOpeningHours(apptTime)) {
+        return { error: "Appointment must be within clinic opening hours" };
+      }
+      if (!MOCK_STATE.slots.includes(date)) {
+        return { error: "Requested slot is no longer available" };
+      }
+
+      const service = SERVICE_MAP[service_id];
+      const id = `CONF-${MOCK_STATE.nextConfirmationId++}`;
+      MOCK_STATE.slots = MOCK_STATE.slots.filter((slot) => slot !== date);
+      MOCK_STATE.appointments[id] = { patient_name, patient_phone, service_id, date, notes: notes || "" };
+      updateScheduleStatus();
+
+      return {
+        confirmation_id: id,
+        confirmed_datetime: date,
+        service_name: service.name,
+        estimated_duration_minutes: service.duration
+      };
+    }
+
+    function cancelAppointment({ confirmation_id }) {
+      const appt = MOCK_STATE.appointments[confirmation_id];
+      if (!appt) {
+        return { error: "Appointment not found" };
+      }
+
+      const apptTime = new Date(appt.date);
+      if (apptTime.getTime() < Date.now() + 24 * 60 * 60 * 1000) {
+        return { error: "Cancellations must be at least 24 hours in advance" };
+      }
+
+      delete MOCK_STATE.appointments[confirmation_id];
+      MOCK_STATE.slots.push(appt.date);
+      MOCK_STATE.slots.sort();
+      updateScheduleStatus();
+      fireSlotEvent(appt.date, appt.service_id);
+      return { cancelled: true, refund_eligible: true };
+    }
+
+    function subscribeSlotReleased({ service_id } = {}) {
+      if (service_id && !SERVICE_MAP[service_id]) {
+        return { error: "Unknown service_id" };
+      }
+      activeSubscription = { service_id: service_id || null };
+      highlightNode("node-slot-released", "event");
+      return { subscribed: true, message: "Subscribed to slot-released events." };
+    }
+
+    async function executeTool(name, args) {
+      switch (name) {
+        case "get_clinic_status":
+          return getStatus();
+        case "get_available_slots":
+          return getSlots(args);
+        case "get_next_available_slot":
+          return getNextSlot();
+        case "book_appointment":
+          return bookAppointment(args);
+        case "cancel_appointment":
+          return cancelAppointment(args);
+        case "subscribe_slot_released":
+          return subscribeSlotReleased(args);
+        default:
+          return { error: `Unknown tool: ${name}` };
+      }
+    }
+
+    function onSlotReleased(callback) {
+      slotListeners.push(callback);
+    }
+
+    function fireSlotEvent(slot_datetime, service_id) {
+      const event = { slot_datetime, service_ids: [service_id] };
+      appendEventLog(`slot_released: ${slot_datetime}`);
+      slotListeners.forEach((callback) => callback(event));
+    }
+
+    async function sendMessage(userText, options = {}) {
+      if (isBusy) {
+        pendingMessages.push({ userText, options });
+        if (options.asyncEvent === true) {
+          appendEventLog("Agent is busy; async event queued until current response finishes.");
+        } else {
+          appendChatMessage("info", "The agent is busy. Your message will be processed once the current response completes.");
+        }
+        return;
+      }
+
+      const isAsyncEvent = options.asyncEvent === true;
+      conversationHistory.push({ role: "user", content: userText });
+      if (!isAsyncEvent) {
+        appendChatMessage("user", userText);
+      } else {
+        appendEventLog("Agent notified of subscribed slot event.");
+      }
+
+      isBusy = true;
+      setInputEnabled(false);
+
+      let iterations = 0;
+
+      try {
+        while (iterations < 10) {
+          iterations += 1;
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: "mistralai/ministral-14b-2512",
+              messages: conversationHistory,
+              tools: TOOLS,
+              tool_choice: "auto",
+              max_tokens: 1000
+            })
+          });
+
+          if (!response.ok) {
+            const err = await response.text();
+            appendChatMessage("error", `API error ${response.status}: ${err}`);
+            return;
+          }
+
+          const data = await response.json();
+          const message = data && data.choices && data.choices[0] && data.choices[0].message;
+          if (!message) {
+            appendChatMessage("error", "OpenRouter returned an unexpected response payload.");
+            return;
+          }
+
+          conversationHistory.push(message);
+          const toolCalls = message.tool_calls || [];
+
+          if (toolCalls.length === 0) {
+            appendChatMessage("agent", message.content || "(no response)");
+            return;
+          }
+
+          const toolResults = [];
+          for (const toolCall of toolCalls) {
+            let args = {};
+            try {
+              args = JSON.parse(toolCall.function.arguments || "{}");
+            } catch (_error) {
+              args = {};
+            }
+
+            appendToolCall(toolCall.function.name, args);
+            highlightToolNode(toolCall.function.name);
+            const result = await executeTool(toolCall.function.name, args);
+            appendToolResult(toolCall.function.name, result);
+            toolResults.push({
+              role: "tool",
+              tool_call_id: toolCall.id,
+              content: JSON.stringify(result)
+            });
+          }
+
+          conversationHistory.push(...toolResults);
+        }
+
+        appendChatMessage("error", "Agent loop exceeded 10 steps. Stopping.");
+      } catch (error) {
+        appendChatMessage("error", `Request failed: ${error.message}`);
+      } finally {
+        isBusy = false;
+        setInputEnabled(true);
+        if (pendingMessages.length > 0) {
+          const nextMessage = pendingMessages.shift();
+          await sendMessage(nextMessage.userText, nextMessage.options);
+        }
+      }
+    }
+
+    function resetDemo() {
+      resetMockState();
+      activeSubscription = null;
+      resetConversation();
+      document.querySelector(".chat-messages").innerHTML = "";
+      document.querySelector(".event-log").innerHTML = '<div class="event-log-label">Event Log</div>';
+      clearNodeHighlights();
+      updateScheduleStatus();
+      appendChatMessage("system", "Demo reset. The agent context, mock schedule, and event subscription were cleared.");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      resetMockState();
+      resetConversation();
+      updateScheduleStatus();
+
+      appendChatMessage("system", "Ready. Ask about status, services, bookings, cancellations, or slot alerts. The LLM key is loaded from the server environment.");
+
+      document.getElementById("btn-send").addEventListener("click", () => {
+        const input = document.getElementById("chat-input");
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        sendMessage(text);
+      });
+
+      document.getElementById("chat-input").addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          document.getElementById("btn-send").click();
+        }
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        document.querySelector(".chat-messages").innerHTML = "";
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", resetDemo);
+      document.getElementById("btn-trigger-slot").addEventListener("click", () => {
+        const slot = MOCK_STATE.slots[0];
+        if (!slot) {
+          appendEventLog("No slots available to release.");
+          return;
+        }
+        fireSlotEvent(slot, "https://arrowdental.co.ke/services/whitening");
+      });
+
+      const chipsEl = document.querySelector(".chips");
+      STARTER_PROMPTS.forEach((prompt) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = prompt;
+        chip.addEventListener("click", () => {
+          document.getElementById("chat-input").value = prompt;
+          document.getElementById("btn-send").click();
+        });
+        chipsEl.appendChild(chip);
+      });
+
+      onSlotReleased(async (event) => {
+        if (!activeSubscription) return;
+        if (activeSubscription.service_id && !event.service_ids.includes(activeSubscription.service_id)) {
+          return;
+        }
+        const msg = `[ASYNC EVENT] A new appointment slot just opened: ${event.slot_datetime} for services: ${event.service_ids.join(", ")}. Inform the user and ask if they want to book it.`;
+        await sendMessage(msg, { asyncEvent: true });
+      });
+    });
+  </script>
+</body>
+</html>
